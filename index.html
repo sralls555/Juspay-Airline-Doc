@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Airline Payments OS | Juspay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────
+   EXACT HYPERSWITCH PALETTE — from screenshot
+   BG:       deep midnight navy   #07091A → #0E1A2C
+   Surface:  #0D1020 / #111828
+   Border:   rgba(255,255,255,0.08)
+   H1 text:  #8B9CC0  (blue-gray muted, NOT white)
+   Body:     #C5CDD8
+   Muted:    #5A6480
+   Accent:   #FFFFFF  (Get Started btn, Contact Us)
+   Blue-hi:  #4A90D9
+   Nav pill: rgba(13,18,36,0.85)
+───────────────────────────────────────────────────── */
+:root {
+  --bg-top:     #07091A;
+  --bg-bot:     #0D1526;
+  --bg2:        #0A0E1E;
+  --surface:    #0D1120;
+  --surface2:   #111828;
+  --surface3:   #182035;
+  --border:     rgba(255,255,255,0.07);
+  --border-md:  rgba(255,255,255,0.11);
+  --border-hi:  rgba(255,255,255,0.18);
+  /* text */
+  --h1:         #8B9CC0;     /* hero big heading — blue-gray muted */
+  --h1-bright:  #B8C4D8;    /* brighter variant */
+  --body:       #C5CDD8;    /* subheading / body */
+  --muted:      #5A6480;    /* captions, labels */
+  --white:      #FFFFFF;
+  /* accent — Hyperswitch uses white for primary CTA */
+  --cta-bg:     #FFFFFF;
+  --cta-text:   #07091A;
+  /* blue highlight for links / tags */
+  --blue:       #5B8FE8;
+  --blue-dim:   rgba(91,143,232,0.12);
+  --blue-pill:  rgba(91,143,232,0.18);
+  /* semantic */
+  --green:      #3DD68C;
+  --red:        #F05252;
+  --amber:      #F0A030;
+  --teal:       #2DD4BF;
+  --mono:       'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg-top);
+  color: var(--body);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── STAR FIELD (scattered dots like Hyperswitch) ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 0;
+  background-image:
+    radial-gradient(1px 1px at 15% 18%, rgba(255,255,255,0.55) 0%, transparent 100%),
+    radial-gradient(1px 1px at 32% 8%,  rgba(255,255,255,0.4)  0%, transparent 100%),
+    radial-gradient(1px 1px at 48% 22%, rgba(255,255,255,0.5)  0%, transparent 100%),
+    radial-gradient(1px 1px at 65% 12%, rgba(255,255,255,0.35) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 28%, rgba(255,255,255,0.45) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 9%,  rgba(255,255,255,0.3)  0%, transparent 100%),
+    radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.3)  0%, transparent 100%),
+    radial-gradient(1px 1px at 72% 45%, rgba(255,255,255,0.35) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.25) 0%, transparent 100%),
+    radial-gradient(1px 1px at 55% 55%, rgba(255,255,255,0.3)  0%, transparent 100%),
+    radial-gradient(1px 1px at 88% 62%, rgba(255,255,255,0.4)  0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.25) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+/* ── HERO BG GRADIENT (exact Hyperswitch vibe) ── */
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background: radial-gradient(ellipse 100% 80% at 50% 0%, #0F1E3A 0%, #07091A 55%, #07091A 100%);
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px; height: 70px;
+  background: rgba(7,9,26,0.75);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+}
+
+.nav-brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; flex-shrink: 0;
+}
+.nav-logo-svg { height: 28px; width: auto; display: block; }
+.nav-juspay  { font-size: 15px; font-weight: 800; color: var(--white); letter-spacing: -0.3px; }
+
+/* Nav pill — the rounded container for links */
+.nav-pill {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(13,18,36,0.85);
+  border: 1px solid var(--border-md);
+  border-radius: 100px;
+  padding: 6px 8px;
+}
+.nav-a {
+  font-size: 13px; font-weight: 500;
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 100px;
+  transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+.nav-a:hover { color: var(--white); background: rgba(255,255,255,0.07); }
+.nav-a.active { color: var(--white); }
+
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-gh {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.8);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.nav-gh .star { color: #FACC15; font-size: 14px; }
+/* Contact Us — white pill button exact match */
+.btn-contact {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 700; color: var(--cta-text);
+  background: var(--white);
+  padding: 9px 20px;
+  border-radius: 10px; text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-contact .arr {
+  width: 20px; height: 20px; border-radius: 6px;
+  background: var(--cta-text);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: #fff;
+}
+.btn-contact:hover { opacity: 0.9; transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 120px 48px 100px;
+  overflow: hidden;
+}
+
+/* "WHAT IS HYPERSWITCH?" pill — exact style */
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 1px;
+  text-transform: uppercase; color: #7AACF0;
+  background: rgba(13,20,44,0.85);
+  border: 1px solid rgba(91,143,232,0.35);
+  padding: 8px 18px; border-radius: 100px;
+  margin-bottom: 48px; position: relative;
+}
+.pill-play {
+  width: 0; height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid #5B8FE8;
+}
+
+/* Hero H1 — large, blue-gray muted text */
+.hero h1 {
+  position: relative;
+  font-size: clamp(52px, 8.5vw, 96px);
+  font-weight: 800; line-height: 1.0;
+  letter-spacing: -3px;
+  color: var(--h1);       /* KEY: NOT white — blue-gray muted */
+  max-width: 1060px; margin-bottom: 28px;
+}
+.hero h1 .bright { color: var(--h1-bright); }
+
+/* Body text under hero */
+.hero-sub {
+  position: relative;
+  font-size: 17px; color: rgba(197,205,216,0.75);
+  max-width: 560px; line-height: 1.7; font-weight: 400;
+  margin-bottom: 48px;
+}
+
+/* Buttons — exact Hyperswitch style */
+.hero-btns {
+  position: relative;
+  display: flex; gap: 14px; justify-content: center;
+  flex-wrap: wrap; margin-bottom: 80px;
+}
+/* "Get Started" — white bg, dark text, black arrow circle */
+.btn-start {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 15px; font-weight: 700; color: #0A0E1E;
+  background: var(--white);
+  padding: 14px 26px; border-radius: 12px;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+.btn-start .circ {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #0A0E1E;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #fff;
+}
+.btn-start:hover { opacity: 0.92; transform: translateY(-1px); }
+/* "Deploy Open Source" — dark outline */
+.btn-deploy {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.85);
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.18);
+  padding: 14px 26px; border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.15s, border-color 0.15s;
+}
+.btn-deploy:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.3); }
+
+/* ── STAT BAND ── */
+.stat-band {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: repeat(5,1fr);
+  background: rgba(13,17,32,0.85);
+  border: 1px solid var(--border-md);
+  border-radius: 16px; overflow: hidden;
+  max-width: 900px; width: 100%;
+  backdrop-filter: blur(12px);
+}
+.stat-cell {
+  padding: 22px 18px; text-align: center;
+  border-right: 1px solid var(--border);
+}
+.stat-cell:last-child { border-right: none; }
+.stat-num {
+  font-family: var(--mono);
+  font-size: 26px; font-weight: 700; line-height: 1;
+  letter-spacing: -1px; margin-bottom: 6px;
+}
+.c-white  { color: var(--white); }
+.c-blue   { color: #5B8FE8; }
+.c-green  { color: var(--green); }
+.c-teal   { color: var(--teal); }
+.c-amber  { color: var(--amber); }
+.stat-lbl { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+/* ── TRUSTED MARQUEE ── */
+.marquee-wrap {
+  position: relative; z-index: 1;
+  background: rgba(8,11,22,0.95);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 0; overflow: hidden;
+}
+.marquee-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted);
+  text-align: center; margin-bottom: 14px;
+}
+.marquee-track {
+  display: flex; animation: mq 40s linear infinite;
+  white-space: nowrap;
+}
+.marquee-track:hover { animation-play-state: paused; }
+@keyframes mq { 0%{transform:translateX(0);} 100%{transform:translateX(-50%);} }
+.mq-i {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 28px; border-right: 1px solid var(--border);
+  font-size: 13px; font-weight: 500; color: var(--muted);
+  flex-shrink: 0; transition: color 0.15s;
+}
+.mq-i:hover { color: var(--body); }
+.mq-dot { width: 5px; height: 5px; border-radius: 50%; background: #5B8FE8; flex-shrink: 0; }
+
+/* ── PAGE SECTIONS ── */
+.page-bg {
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bot) 100%);
+  position: relative; z-index: 1;
+}
+.wrap {
+  max-width: 1140px; margin: 0 auto; padding: 96px 48px;
+  position: relative; z-index: 1;
+}
+.section-bg-alt {
+  background: rgba(11,15,28,0.95);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Section headings */
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: #5B8FE8;
+  margin-bottom: 14px;
+}
+.kicker::before { content: ''; width: 16px; height: 2px; background: #5B8FE8; border-radius: 2px; display: inline-block; }
+.sec-h2 {
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 800; letter-spacing: -1.5px; line-height: 1.1;
+  color: var(--h1-bright); margin-bottom: 16px;
+}
+.sec-h2 .hl { color: var(--white); }
+.sec-p {
+  font-size: 16px; color: rgba(197,205,216,0.65);
+  max-width: 600px; line-height: 1.7; margin-bottom: 52px;
+}
+hr.div { border: none; height: 1px; background: var(--border); max-width: 1140px; margin: 0 auto; }
+
+/* ── CARDS ── */
+.g3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+.g2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+.card {
+  background: rgba(13,17,32,0.8);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 26px;
+  transition: border-color 0.2s, transform 0.2s;
+  backdrop-filter: blur(8px);
+  position: relative; overflow: hidden;
+}
+.card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(91,143,232,0.4), transparent);
+  opacity: 0; transition: opacity 0.2s;
+}
+.card:hover { border-color: var(--border-md); transform: translateY(-2px); }
+.card:hover::after { opacity: 1; }
+.c-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--surface3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 16px;
+}
+.card h3 { font-size: 15px; font-weight: 700; color: var(--h1-bright); margin-bottom: 8px; }
+.card p  { font-size: 13px; color: rgba(197,205,216,0.6); line-height: 1.65; }
+
+/* ── FEATURE ROWS ── */
+.feat-row {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 64px;
+  align-items: start; padding: 72px 0;
+  border-bottom: 1px solid var(--border);
+}
+.feat-row:last-child { border-bottom: none; }
+.feat-row.rev { direction: rtl; }
+.feat-row.rev > * { direction: ltr; }
+
+.feat-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: #5B8FE8;
+  background: var(--blue-pill);
+  border: 1px solid rgba(91,143,232,0.2);
+  padding: 5px 12px; border-radius: 4px; margin-bottom: 18px;
+}
+.fn { color: rgba(91,143,232,0.5); font-family: var(--mono); font-size: 10px; }
+.feat-h2 {
+  font-size: 30px; font-weight: 800; letter-spacing: -1px;
+  line-height: 1.15; margin-bottom: 14px; color: var(--h1-bright);
+}
+.feat-h2 .hl { color: var(--white); }
+.feat-p {
+  font-size: 15px; color: rgba(197,205,216,0.65);
+  line-height: 1.72; margin-bottom: 22px;
+}
+.explore {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: #5B8FE8;
+  text-decoration: none; transition: gap 0.15s;
+}
+.explore:hover { gap: 10px; }
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.t {
+  font-size: 11px; font-weight: 600;
+  padding: 3px 9px; border-radius: 4px;
+}
+.t-b { background: var(--blue-dim); color: #88AAEE; border: 1px solid rgba(91,143,232,0.2); }
+.t-g { background: rgba(61,214,140,0.08); color: #6EDBA8; border: 1px solid rgba(61,214,140,0.2); }
+.t-r { background: rgba(240,82,82,0.08);  color: #F08080; border: 1px solid rgba(240,82,82,0.2); }
+.t-t { background: rgba(45,212,191,0.08); color: #5DDDD0; border: 1px solid rgba(45,212,191,0.2); }
+.t-w { background: rgba(255,255,255,0.06); color: var(--body); border: 1px solid var(--border-md); }
+
+.list { list-style: none; margin-top: 18px; }
+.list li {
+  display: flex; gap: 10px; padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; color: rgba(197,205,216,0.6);
+  line-height: 1.5; align-items: flex-start;
+}
+.list li:last-child { border-bottom: none; }
+.list li::before { content: '→'; color: #5B8FE8; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+.list li strong { color: var(--h1-bright); font-weight: 600; }
+
+/* ── PANEL ── */
+.panel {
+  background: rgba(13,17,32,0.7);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px;
+  backdrop-filter: blur(12px);
+}
+.p-head {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted);
+  padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.live { color: var(--green); font-size: 10px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.live::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--green); animation: blink 1.8s infinite; }
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+/* bar chart */
+.br { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
+.bn { font-size: 12px; color: var(--body); font-weight: 500; width: 116px; flex-shrink: 0; }
+.bg { flex: 1; height: 3px; background: var(--surface3); border-radius: 2px; overflow: hidden; }
+.bf { height: 3px; border-radius: 2px; }
+.bp { font-family: var(--mono); font-size: 11px; color: var(--muted); width: 32px; text-align: right; }
+
+/* apm */
+.apm { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-top: 12px; }
+.ab {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 7px; padding: 8px 5px;
+  font-size: 11px; font-weight: 500; color: var(--muted);
+  text-align: center; transition: color 0.15s;
+}
+.ab:hover { color: var(--body); }
+
+/* stat 3 */
+.s3 {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 0; background: var(--border);
+  border: 1px solid var(--border-md); border-radius: 14px;
+  overflow: hidden; margin: 16px 0;
+}
+.s3c { background: var(--surface); padding: 20px; text-align: center; }
+.s3n { font-family: var(--mono); font-size: 28px; font-weight: 800; letter-spacing: -1.5px; margin-bottom: 4px; }
+.s3l { font-size: 11px; color: var(--muted); }
+
+/* token grid */
+.tok { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 14px; }
+.tkc {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px;
+}
+.tkc .em { font-size: 20px; margin-bottom: 8px; }
+.tkc h4 { font-size: 13px; font-weight: 700; color: var(--h1-bright); margin-bottom: 5px; }
+.tkc p  { font-size: 12px; color: rgba(197,205,216,0.55); line-height: 1.5; }
+
+/* recon */
+.rg { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; margin-top: 14px; }
+.rc {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 10px; padding: 14px; text-align: center;
+}
+.rcn { font-family: var(--mono); font-size: 20px; font-weight: 700; margin-bottom: 3px; }
+.rcl { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+/* checkout features */
+.cf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cfi {
+  display: flex; gap: 12px; padding: 13px;
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 10px; align-items: flex-start;
+}
+.cfem { font-size: 18px; flex-shrink: 0; }
+.cft  { font-size: 13px; font-weight: 600; color: var(--h1-bright); margin-bottom: 2px; }
+.cfd  { font-size: 12px; color: rgba(197,205,216,0.5); line-height: 1.5; }
+
+/* alerts */
+.al { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.ali {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px; background: var(--surface3);
+  border: 1px solid var(--border); border-radius: 10px;
+}
+.ald { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+.alt { font-size: 13px; font-weight: 600; color: var(--h1-bright); margin-bottom: 2px; }
+.als { font-size: 12px; color: var(--muted); }
+
+/* mini stat box */
+.mbox {
+  background: var(--surface3); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px;
+}
+.mbox-l { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 4px; }
+.mbox-n { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.mbox-s { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+/* callout */
+.callout {
+  background: rgba(91,143,232,0.06);
+  border: 1px solid rgba(91,143,232,0.18);
+  border-radius: 12px; padding: 18px 22px; margin-top: 22px;
+}
+.callout .cl { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #5B8FE8; margin-bottom: 7px; }
+.callout p { font-size: 13px; color: rgba(197,205,216,0.65); line-height: 1.7; }
+.callout p strong { color: var(--h1-bright); font-weight: 600; }
+code { font-family: var(--mono); font-size: 12px; color: var(--teal); background: rgba(45,212,191,0.08); padding: 1px 5px; border-radius: 4px; }
+
+/* ── GLOSSARY ── */
+.glos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gt {
+  padding: 16px 18px;
+  background: rgba(13,17,32,0.8);
+  border: 1px solid var(--border);
+  border-left: 3px solid #5B8FE8;
+  border-radius: 0 10px 10px 0;
+  transition: border-color 0.2s;
+}
+.gt:hover { border-color: var(--border-md); }
+.gta { font-family: var(--mono); font-size: 13px; font-weight: 600; color: #5B8FE8; margin-bottom: 3px; }
+.gtf { font-size: 13px; font-weight: 600; color: var(--h1-bright); margin-bottom: 3px; }
+.gtd { font-size: 12px; color: rgba(197,205,216,0.55); line-height: 1.55; }
+
+/* ── API TABLE ── */
+.api-wrap {
+  background: rgba(13,17,32,0.8);
+  border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+}
+.api-table { width: 100%; border-collapse: collapse; }
+.api-table thead tr { border-bottom: 1px solid var(--border-md); }
+.api-table th {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted);
+  padding: 12px 20px; text-align: left;
+}
+.api-table td {
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: rgba(197,205,216,0.65);
+  vertical-align: top; line-height: 1.6;
+}
+.api-table td:first-child { font-family: var(--mono); font-size: 12px; color: #5B8FE8; font-weight: 500; }
+.api-table tr:last-child td { border-bottom: none; }
+.api-table tr:hover td { background: rgba(91,143,232,0.03); }
+
+/* ── COMPLIANCE ── */
+.comp { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.cb {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 12px; font-weight: 600; color: var(--muted);
+  background: var(--surface3); border: 1px solid var(--border);
+  padding: 7px 14px; border-radius: 7px;
+  transition: color 0.15s, border-color 0.15s;
+}
+.cb:hover { color: var(--body); border-color: var(--border-md); }
+.ck { color: var(--green); }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  background: rgba(7,9,26,0.98);
+  border-top: 1px solid var(--border);
+}
+.foot-in { max-width: 1140px; margin: 0 auto; padding: 60px 48px 32px; }
+.foot-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px; margin-bottom: 48px;
+}
+.foot-logo {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 17px; font-weight: 800; color: var(--white);
+  margin-bottom: 14px;
+}
+.foot-brand p { font-size: 13px; color: var(--muted); line-height: 1.7; max-width: 260px; }
+.foot-col h4 {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+}
+.foot-col a {
+  display: block; font-size: 13px; color: rgba(197,205,216,0.55);
+  text-decoration: none; margin-bottom: 9px; transition: color 0.15s;
+}
+.foot-col a:hover { color: var(--body); }
+.foot-bot {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--border); padding-top: 24px;
+  font-size: 12px; color: var(--muted); flex-wrap: wrap; gap: 12px;
+}
+.flinks { display: flex; gap: 20px; }
+.flinks a { color: var(--muted); text-decoration: none; font-size: 12px; transition: color 0.15s; }
+.flinks a:hover { color: var(--body); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  nav { padding: 0 20px; }
+  .nav-pill, .nav-gh { display: none; }
+  .hero { padding: 100px 20px 60px; }
+  .wrap { padding: 60px 20px; }
+  .g3, .g2 { grid-template-columns: 1fr; }
+  .feat-row, .feat-row.rev { grid-template-columns: 1fr; direction: ltr; }
+  .stat-band { grid-template-columns: repeat(3,1fr); }
+  .tok, .rg, .cf, .glos { grid-template-columns: 1fr; }
+  .foot-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .apm { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-brand" href="#">
+    <svg height="28" viewBox="0 0 702 216" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M115.746 173.92C112.613 174.007 109.568 173.746 106.436 173.31C97.9957 172.089 90.0778 169.387 82.769 164.942C66.5851 155.18 56.2309 140.972 51.9674 122.319C51.0103 118.135 50.5752 113.864 50.5752 109.592C50.4882 92.5083 56.0569 77.516 67.3682 64.7899C77.2003 53.8072 89.3817 47.0956 103.738 44.3063C107.741 43.5218 111.743 43.086 115.746 43.2603C115.746 49.7977 115.746 56.2478 115.746 62.7852C115.572 62.8723 115.398 62.9595 115.224 63.1338C112.874 64.7899 110.525 66.5332 108.263 68.3637C103.129 72.5476 98.2568 76.993 94.1673 82.31C88.6856 89.3703 85.0312 97.128 84.5092 106.28C84.2481 110.638 84.7702 114.91 86.1624 119.006C89.5557 129.204 100.084 139.751 114.876 140.013C115.746 140.013 115.92 140.187 115.92 141.146C115.833 145.591 115.833 154.482 115.833 154.482C115.833 154.482 115.833 155.005 115.833 155.267C115.746 161.455 115.746 167.644 115.746 173.92Z" fill="#2B8EFF"/>
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M115.744 62.6966C115.744 62.6966 115.744 49.7091 115.744 43.1718C119.312 43.0846 122.792 43.4333 126.272 43.9563C132.798 45.0022 139.063 46.9199 144.98 49.9706C157.248 56.3336 166.906 65.3987 173.432 77.7761C177.173 84.9236 179.61 92.5069 180.567 100.439C181.698 109.765 180.828 119.005 178.043 127.983C174.824 138.181 169.429 147.159 161.86 154.742C152.637 163.895 141.673 169.822 128.97 172.524C124.619 173.395 120.182 173.919 115.744 173.831C115.744 167.555 115.744 161.367 115.744 155.091C115.744 154.829 115.744 154.394 115.744 154.394C115.744 154.394 116.005 154.219 116.092 154.132C122.879 149.338 129.318 144.108 134.886 137.832C138.541 133.736 141.673 129.377 143.849 124.322C146.894 117.174 148.112 109.853 146.546 102.095C143.761 87.9743 131.145 77.4274 116.614 77.0788C115.657 77.0788 115.744 76.2943 115.744 76.2943V62.6966Z" fill="#0561E2"/>
+      <path d="M251.935 128.995C251.935 132.686 251.329 136.202 250.205 139.629C249.08 143.057 247.264 146.045 245.015 148.682C242.68 151.318 239.826 153.34 236.366 154.922C232.906 156.416 228.841 157.207 224.343 157.207C217.078 157.207 211.11 155.449 206.526 152.021C201.855 148.594 198.828 143.145 197.357 135.674L212.667 131.983C213.186 135.059 214.397 137.52 216.386 139.365C218.289 141.211 220.711 142.09 223.565 142.09C228.236 142.09 231.436 140.508 233.079 137.256C234.723 134.092 235.587 129.61 235.587 123.985V61.4966H251.935V128.995Z" fill="white"/>
+      <path d="M342.061 120.557C342.061 126.182 341.11 131.28 339.207 135.762C337.304 140.332 334.709 144.111 331.422 147.275C328.136 150.439 324.244 152.9 319.746 154.57C315.248 156.328 310.318 157.119 305.042 157.119C299.766 157.119 294.836 156.24 290.425 154.57C285.927 152.9 282.035 150.439 278.662 147.275C275.288 144.111 272.694 140.244 270.877 135.762C268.974 131.28 268.109 126.182 268.109 120.557V61.4966H284.457V120.03C284.457 122.315 284.803 124.688 285.495 127.237C286.186 129.698 287.311 132.071 288.954 134.18C290.511 136.289 292.673 138.047 295.355 139.365C297.95 140.772 301.236 141.387 305.129 141.387C309.021 141.387 312.307 140.684 314.902 139.365C317.497 138.047 319.659 136.289 321.303 134.18C322.86 132.071 324.071 129.786 324.762 127.237C325.454 124.688 325.8 122.315 325.8 120.03V61.4966H342.148V120.557H342.061Z" fill="white"/>
+      <path d="M403.99 81.534C402.26 78.9853 399.924 77.1396 397.07 75.9092C394.129 74.6788 391.102 74.1514 387.902 74.1514C385.999 74.1514 384.183 74.4151 382.366 74.8545C380.55 75.294 378.993 75.9971 377.609 76.9639C376.139 77.9306 375.014 79.1611 374.149 80.743C373.284 82.325 372.852 84.0828 372.852 86.1921C372.852 89.3561 373.89 91.8169 376.139 93.3989C378.301 95.0688 380.982 96.5629 384.183 97.7054C387.383 98.9359 390.843 100.166 394.648 101.309C398.454 102.451 401.914 104.033 405.2 106.055C408.401 108.076 411.082 110.801 413.244 114.053C415.407 117.392 416.531 121.875 416.531 127.324C416.531 132.333 415.666 136.728 413.85 140.419C412.033 144.198 409.612 147.274 406.498 149.735C403.384 152.196 399.838 154.042 395.773 155.272C391.708 156.503 387.383 157.118 382.972 157.118C377.263 157.118 371.728 156.151 366.538 154.218C361.262 152.284 356.678 149.032 352.872 144.462L365.241 132.333C367.23 135.409 369.825 137.782 373.111 139.54C376.398 141.298 379.771 142.089 383.404 142.089C385.307 142.089 387.21 141.825 389.113 141.298C391.016 140.771 392.745 139.98 394.302 138.925C395.859 137.87 397.07 136.552 398.022 134.882C398.973 133.3 399.492 131.367 399.492 129.257C399.492 125.83 398.367 123.193 396.205 121.347C394.043 119.502 391.362 117.92 388.161 116.689C384.961 115.459 381.415 114.228 377.609 113.086C373.803 111.943 370.257 110.361 367.143 108.428C363.943 106.494 361.262 103.858 359.1 100.518C356.937 97.1781 355.813 92.7837 355.813 87.2468C355.813 82.4129 356.764 78.2822 358.754 74.7666C360.656 71.2511 363.251 68.3508 366.451 65.9778C369.565 63.6927 373.198 61.935 377.263 60.7924C381.328 59.6499 385.48 59.1226 389.718 59.1226C394.562 59.1226 399.232 59.9136 403.817 61.3198C408.314 62.8139 412.466 65.2747 416.099 68.7024L403.99 81.534Z" fill="white"/>
+      <path d="M430.197 61.4966H461.075C465.486 61.4966 469.724 61.936 473.876 62.8149C477.941 63.6938 481.574 65.1879 484.688 67.2093C487.801 69.3186 490.31 72.0432 492.126 75.4708C493.942 78.9863 494.894 83.2928 494.894 88.4782C494.894 94.3668 493.856 99.1127 491.867 102.716C489.877 106.32 487.196 109.132 483.823 111.066C480.449 112.999 476.557 114.405 472.06 115.108C467.562 115.811 462.978 116.163 458.134 116.163H446.458V154.834H430.11V61.4966H430.197ZM456.404 102.013C458.74 102.013 461.161 101.925 463.67 101.749C466.178 101.574 468.513 101.046 470.589 100.167C472.665 99.2885 474.395 97.9702 475.779 96.2124C477.076 94.4546 477.768 91.9938 477.768 88.8298C477.768 85.9295 477.163 83.6444 475.952 81.8866C474.741 80.1289 473.184 78.8106 471.281 77.9317C469.378 76.9649 467.216 76.4376 464.881 76.1739C462.545 75.9102 460.296 75.7345 458.134 75.7345H446.458V102.013H456.404Z" fill="white"/>
+      <path d="M526.291 61.4966H540.389L580.003 154.834H561.321L552.758 133.477H512.971L504.668 154.834H486.331L526.291 61.4966ZM547.049 119.239L532.864 81.2714L518.507 119.239H547.049Z" fill="white"/>
+      <path d="M599.897 114.933L565.387 61.4966H585.886L608.46 98.6733L631.295 61.4966H650.755L616.245 114.933V154.922H599.897V114.933Z" fill="white"/>
+    </svg>
+  </a>
+
+  <div class="nav-pill">
+    <a class="nav-a" href="#orchestration">Orchestration</a>
+    <a class="nav-a" href="#checkout">Checkout</a>
+    <a class="nav-a" href="#tokenization">Vault</a>
+    <a class="nav-a" href="#auth">Auth & Fraud</a>
+    <a class="nav-a" href="#operations">Operations</a>
+    <a class="nav-a" href="#analytics">Analytics</a>
+    <a class="nav-a" href="#api">API Changes</a>
+  </div>
+
+  <div class="nav-right">
+    <a class="nav-gh" href="#">
+      <span class="star">★</span> 41k+
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.7"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+    </a>
+    <a class="btn-contact" href="#">Contact Us <div class="arr">↗</div></a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <div class="hero-pill">
+    <div class="pill-play"></div>
+    WHAT IS AIRLINE PAYMENTS OS ?
+  </div>
+
+  <h1><span class="bright">Airline Payments OS</span><br>by <span style="color:#5B6A8A;">Juspay</span></h1>
+
+  <p class="hero-sub">A complete technical deep-dive — from checkout experience to N-way reconciliation — across 300+ PSPs, 40+ currencies, and 6 deeply integrated pillars built for airline payment complexity.</p>
+
+  <div class="hero-btns">
+    <a class="btn-start" href="#orchestration">Explore All Pillars <div class="circ">↓</div></a>
+    <a class="btn-deploy" href="#api">View API Changes</a>
+    <a class="btn-deploy" href="#glossary">Glossary</a>
+  </div>
+
+  <div class="stat-band">
+    <div class="stat-cell"><div class="stat-num c-white">300+</div><div class="stat-lbl">PSPs & Acquirers</div></div>
+    <div class="stat-cell"><div class="stat-num c-green">150M+</div><div class="stat-lbl">Network Tokens</div></div>
+    <div class="stat-cell"><div class="stat-num c-blue">90.27%</div><div class="stat-lbl">User Success Rate</div></div>
+    <div class="stat-cell"><div class="stat-num c-teal">99.999%</div><div class="stat-lbl">Uptime SLA</div></div>
+    <div class="stat-cell"><div class="stat-num c-amber">6</div><div class="stat-lbl">Integrated Pillars</div></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-label">Trusted for airline-scale payment volumes globally</div>
+  <div class="marquee-track">
+    <div class="mq-i"><span class="mq-dot"></span>Book now, travel later — complex auth-capture windows</div>
+    <div class="mq-i"><span class="mq-dot"></span>Multi-component fares — base, taxes, ancillaries</div>
+    <div class="mq-i"><span class="mq-dot"></span>GDS & BSP layers — multi-party settlement</div>
+    <div class="mq-i"><span class="mq-dot"></span>VOID vs REFUND — pre and post settlement logic</div>
+    <div class="mq-i"><span class="mq-dot"></span>Level 2/3 card data — PNR, passenger, itinerary</div>
+    <div class="mq-i"><span class="mq-dot"></span>NDC retailing — personalized dynamic offers</div>
+    <div class="mq-i"><span class="mq-dot"></span>PNR fulfilment sync — booking ↔ payment systems</div>
+    <div class="mq-i"><span class="mq-dot"></span>40+ currencies — dynamic currency conversion</div>
+    <!-- loop -->
+    <div class="mq-i"><span class="mq-dot"></span>Book now, travel later — complex auth-capture windows</div>
+    <div class="mq-i"><span class="mq-dot"></span>Multi-component fares — base, taxes, ancillaries</div>
+    <div class="mq-i"><span class="mq-dot"></span>GDS & BSP layers — multi-party settlement</div>
+    <div class="mq-i"><span class="mq-dot"></span>VOID vs REFUND — pre and post settlement logic</div>
+    <div class="mq-i"><span class="mq-dot"></span>Level 2/3 card data — PNR, passenger, itinerary</div>
+    <div class="mq-i"><span class="mq-dot"></span>NDC retailing — personalized dynamic offers</div>
+    <div class="mq-i"><span class="mq-dot"></span>PNR fulfilment sync — booking ↔ payment systems</div>
+    <div class="mq-i"><span class="mq-dot"></span>40+ currencies — dynamic currency conversion</div>
+  </div>
+</div>
+
+<!-- WHY DIFFERENT -->
+<div class="page-bg">
+<div class="wrap">
+  <div class="kicker">Context</div>
+  <h2 class="sec-h2">Why standard gateways<br><span class="hl">don't work for airlines</span></h2>
+  <p class="sec-p">Airlines have payment complexity that requires a purpose-built operating system, not a generic checkout flow bolted onto an e-commerce gateway.</p>
+  <div class="g3">
+    <div class="card"><div class="c-icon">✈</div><h3>Book now, travel later</h3><p>Tickets sold weeks before travel create complex auth-capture windows, Hold & Pay flows, and refund timelines that standard gateways don't support natively.</p></div>
+    <div class="card"><div class="c-icon">🧮</div><h3>Itemized fare components</h3><p>Every ticket bundles base fare, taxes, surcharges, and ancillaries. Order payloads need <code>line_items[]</code> — not a flat amount — or itemized billing breaks down.</p></div>
+    <div class="card"><div class="c-icon">🌐</div><h3>GDS & BSP layers</h3><p>Global Distribution Systems (Amadeus, Sabre) and IATA BSP sit between airline and payment — creating multi-party settlement and reconciliation requirements.</p></div>
+    <div class="card"><div class="c-icon">🔄</div><h3>VOID vs REFUND logic</h3><p>Cancellations within 24hrs = VOID (no MDR loss). After settlement = REFUND (MDR applies). Partial refunds for unused segments need split refund logic per leg.</p></div>
+    <div class="card"><div class="c-icon">🛡</div><h3>Level 2/3 chargeback data</h3><p>Visa and Mastercard require PNR, ticket number, passenger name, departure date, and itinerary in every payment — for chargeback defense and preferential interchange.</p></div>
+    <div class="card"><div class="c-icon">💱</div><h3>Multi-currency, multi-market</h3><p>Travelers pay in home currency, airlines settle locally. Each market needs different APMs — UPI in India, BLIK in Poland, GrabPay in SEA, Swish in Sweden.</p></div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 1: ORCHESTRATION -->
+<div class="page-bg" id="orchestration">
+<div class="wrap">
+  <div class="feat-row">
+    <div>
+      <div class="feat-badge"><span class="fn">01 /</span> Orchestration</div>
+      <h2 class="feat-h2">Intelligent Airline<br><span class="hl">Payment Orchestration</span></h2>
+      <p class="feat-p">Smart routing across 300+ PSPs — decided in real time by the 3DS Intelligence Engine using card type, country, risk signals, and custom airline-defined rules before every payment attempt.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-b">300+ PSPs</span><span class="t t-t">3DS Intelligence</span>
+        <span class="t t-g">Smart Routing</span><span class="t t-w">FRM Integration</span>
+      </div>
+      <ul class="list">
+        <li><strong>3DS Intelligence Engine</strong> — aggregates FRM + chargeback signals, decides challenge / frictionless / exempt</li>
+        <li><strong>10 routing parameters</strong> — Card Type, Scheme, Country, Auth Mode, Amount, Currency, Risk Score, Metadata, Issuer, Custom Rules</li>
+        <li><strong>14 configurable rules</strong> — airline-defined per merchant via routing rules API, no code required</li>
+        <li><strong>Fallback gateways</strong> — auto-reroutes to secondary PSP on soft decline without customer friction</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">PSP routing distribution <span class="live">Live</span></div>
+      <div class="br"><span class="bn">Checkout.com</span><div class="bg"><div class="bf" style="width:72%;background:#5B8FE8;"></div></div><span class="bp">72%</span></div>
+      <div class="br"><span class="bn">Worldpay</span><div class="bg"><div class="bf" style="width:55%;background:#8B74E8;"></div></div><span class="bp">55%</span></div>
+      <div class="br"><span class="bn">J.P. Morgan</span><div class="bg"><div class="bf" style="width:40%;background:#2DD4BF;"></div></div><span class="bp">40%</span></div>
+      <div class="br"><span class="bn">Nuvei</span><div class="bg"><div class="bf" style="width:28%;background:#3DD68C;"></div></div><span class="bp">28%</span></div>
+      <div class="br"><span class="bn">ARC Pay / HSBC</span><div class="bg"><div class="bf" style="width:18%;background:#F0A030;"></div></div><span class="bp">18%</span></div>
+      <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <div class="p-head" style="margin-bottom:10px;">Supported payment methods</div>
+        <div class="apm">
+          <div class="ab">Apple Pay</div><div class="ab">G Pay</div><div class="ab">PayPal</div><div class="ab">Alipay</div>
+          <div class="ab">BLIK</div><div class="ab">Klarna</div><div class="ab">GrabPay</div><div class="ab">Swish</div>
+          <div class="ab">VISA</div><div class="ab">Mastercard</div><div class="ab">Amex</div><div class="ab">JCB</div>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:var(--muted);">300+ payment methods · 40+ currencies globally</div>
+      </div>
+      <div class="callout">
+        <div class="cl">Euler API impact</div>
+        <p>New <code>airline_data</code> object on <code>POST /orders/create</code>: PNR, ticket_number, passenger_name, departure_date, origin, destination, fare_class, itinerary[]. New <code>POST /routing/rules</code> endpoint.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 2: CHECKOUT -->
+<div class="page-bg section-bg-alt" id="checkout">
+<div class="wrap">
+  <div class="feat-row rev">
+    <div>
+      <div class="feat-badge"><span class="fn">02 /</span> Checkout</div>
+      <h2 class="feat-h2">First-Class<br><span class="hl">Checkout Experience</span></h2>
+      <p class="feat-p">Airline-specific checkout built for conversion — Hold & Pay for fare holds, dynamic currency conversion, native brand wallet, and loyalty rewards embedded directly. Not an iframe — a native experience.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-b">Hold & Pay</span><span class="t t-t">DCC · 40+ currencies</span>
+        <span class="t t-g">Native Wallet</span><span class="t t-w">Rewards Engine</span>
+      </div>
+      <ul class="list">
+        <li><strong>Hold & Pay</strong> — authorize now, capture on ticket issuance; configurable window up to 7 days</li>
+        <li><strong>Dynamic Currency Conversion</strong> — traveler pays in home currency; airline captures FX margin</li>
+        <li><strong>Native Brand Wallet</strong> — airline's own cash balance shown at checkout; split-pay supported</li>
+        <li><strong>Reward Programs</strong> — frequent flyer points, vouchers with partial redemption logic</li>
+        <li><strong>Add-on fee support</strong> — credit card surcharges and convenience fees shown transparently</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">Checkout features <span class="live">Active</span></div>
+      <div class="cf">
+        <div class="cfi"><div class="cfem">⏸</div><div><div class="cft">Hold & Pay</div><div class="cfd">Fare hold · capture on PNR issuance</div></div></div>
+        <div class="cfi"><div class="cfem">💱</div><div><div class="cft">Dynamic Currency Conversion</div><div class="cfd">EUR, GBP, USD, INR · 40+ currencies</div></div></div>
+        <div class="cfi"><div class="cfem">👛</div><div><div class="cft">Native Brand Wallet</div><div class="cfd">€2,000 available · split pay</div></div></div>
+        <div class="cfi"><div class="cfem">⭐</div><div><div class="cft">Reward Programs</div><div class="cfd">1,320 pts redeemed · flight vouchers</div></div></div>
+        <div class="cfi"><div class="cfem">🎨</div><div><div class="cft">Native Checkout</div><div class="cfd">White-labeled · preferred card pre-ranked</div></div></div>
+        <div class="cfi"><div class="cfem">🏷</div><div><div class="cft">Targeted Offers</div><div class="cfd">30% off coupon · bank-specific offers</div></div></div>
+      </div>
+      <div class="callout">
+        <div class="cl">Euler API impact</div>
+        <p>Hold & Pay needs <code>capture_method: manual</code> + <code>capture_by</code>. Wallet needs <code>loyalty_redemption</code> object. Add-on fees require <code>line_items[]</code> on order create.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 3: TOKENIZATION -->
+<div class="page-bg" id="tokenization">
+<div class="wrap">
+  <div class="feat-row">
+    <div>
+      <div class="feat-badge"><span class="fn">03 /</span> Vault</div>
+      <h2 class="feat-h2">Compliance & Trust<br><span class="hl">with Tokenization</span></h2>
+      <p class="feat-p">A PCI-compliant vault storing all four card credential types. Airlines can switch PSPs without customers re-entering card data — Juspay re-tokenizes stored cards for the new processor transparently.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-g">PCI DSS</span><span class="t t-b">150M+ Tokens</span>
+        <span class="t t-t">CoFT</span><span class="t t-w">Network Tokenization</span>
+      </div>
+      <ul class="list">
+        <li><strong>Processor tokens</strong> — PSP-specific (Stripe, Adyen, Checkout.com, Worldpay)</li>
+        <li><strong>Clear PANs</strong> — stored under PCI DSS, used to provision other token types</li>
+        <li><strong>Device tokens</strong> — from Apple Pay / Google Pay flows</li>
+        <li><strong>Network tokens</strong> — Visa TSP + Mastercard MDES; issuers give preferential auth treatment</li>
+        <li><strong>PSP migration</strong> — <code>POST /tokens/migrate</code> re-tokenizes with zero customer friction</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">Token vault stats</div>
+      <div class="s3">
+        <div class="s3c"><div class="s3n c-white">150M+</div><div class="s3l">Network tokens provisioned</div></div>
+        <div class="s3c"><div class="s3n c-green">26%</div><div class="s3l">Avg fraud reduction</div></div>
+        <div class="s3c"><div class="s3n c-blue">6–12%</div><div class="s3l">Acceptance rate lift</div></div>
+      </div>
+      <div class="tok">
+        <div class="tkc"><div class="em">📱</div><h4>Device-side</h4><p>Apple Pay, Google Pay — device-and-merchant specific token</p></div>
+        <div class="tkc"><div class="em">🗄</div><h4>Server / CoFT</h4><p>Card on File for repeat bookings. No raw PAN on airline servers.</p></div>
+        <div class="tkc"><div class="em">🌐</div><h4>Network / Issuer</h4><p>Visa TSP + MC MDES — highest trust, preferential authorization</p></div>
+      </div>
+      <div class="callout">
+        <div class="cl">Euler API impact</div>
+        <p>New <code>POST /tokens/migrate</code> for PSP switching. Inputs: <code>from_psp</code>, <code>to_psp</code>, <code>token_ids[]</code>. Zero customer re-entry during PSP migration.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 4: AUTH & FRAUD -->
+<div class="page-bg section-bg-alt" id="auth">
+<div class="wrap">
+  <div class="feat-row rev">
+    <div>
+      <div class="feat-badge"><span class="fn">04 /</span> Authentication</div>
+      <h2 class="feat-h2">Fraud, Refunds &<br><span class="hl">Dispute Management</span></h2>
+      <p class="feat-p">Multi-layer fraud prevention — FRM orchestration across Forter, Signifyd, Riskified, CyberSource feeds the 3DS Intelligence Engine. Ethoca and Verifi intercept chargebacks before they're formally filed.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-r">Fraud Prevention</span><span class="t t-b">3DS Intelligence</span>
+        <span class="t t-w">AVS International</span><span class="t t-t">Chargeback Defense</span>
+      </div>
+      <ul class="list">
+        <li><strong>FRM Orchestration</strong> — parallel scoring from Forter, Signifyd, CyberSource, Riskified — aggregated decision</li>
+        <li><strong>Device fingerprinting</strong> — enhanced risk checks beyond card-level data</li>
+        <li><strong>Address Verification (AVS)</strong> — fraud prevention on international card transactions</li>
+        <li><strong>3DS exemptions</strong> — low-risk transactions skip the challenge to reduce abandonment</li>
+        <li><strong>Chargeback prevention</strong> — Ethoca (MC) + Verifi (Visa) real-time pre-dispute alerts</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">Authentication intelligence</div>
+      <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin-bottom:14px;">
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:10px;padding:14px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Fraud Systems</div>
+          <div style="font-size:12px;color:rgba(197,205,216,0.6);line-height:1.9;">Forter<br>Signifyd<br>CyberSource<br>Riskified</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:10px;color:var(--muted);margin-bottom:6px;">Context →</div>
+          <div style="background:var(--blue-pill);border:1px solid rgba(91,143,232,0.3);border-radius:10px;padding:10px;font-size:11px;font-weight:700;color:#5B8FE8;text-align:center;margin:6px 0;white-space:nowrap;">3DS Intelligence<br>Engine</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:6px;">→ Decision</div>
+        </div>
+        <div style="background:var(--surface3);border:1px solid var(--border);border-radius:10px;padding:14px;">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Chargeback Systems</div>
+          <div style="font-size:12px;color:rgba(197,205,216,0.6);line-height:1.9;">Adyen · Stripe<br>Braintree<br>Ethoca (MC)<br>Verifi (Visa)</div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="mbox"><div class="mbox-l">Chargebacks 30d</div><div class="mbox-n" style="color:var(--red);">€2k</div><div class="mbox-s">78% consumer dispute</div></div>
+        <div class="mbox"><div class="mbox-l">3DS exemptions today</div><div class="mbox-n" style="color:var(--green);">1,243</div><div class="mbox-s">Frictionless auth</div></div>
+      </div>
+      <div class="callout">
+        <div class="cl">Euler API impact</div>
+        <p>New webhooks: <code>chargeback.received</code>, <code>3ds.exemption.granted</code>, <code>dispute.opened</code>. Refund API needs <code>refund_type: void | refund</code> + <code>refund_segments[]</code> for partial leg refunds.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 5: OPERATIONS -->
+<div class="page-bg" id="operations">
+<div class="wrap">
+  <div class="feat-row">
+    <div>
+      <div class="feat-badge"><span class="fn">05 /</span> Operations</div>
+      <h2 class="feat-h2">Unified Global<br><span class="hl">Payment Operations</span></h2>
+      <p class="feat-p">The most airline-specific pillar. PNR fulfilment sync, PSS↔GDS price integrity, N-way reconciliation across Juspay + PSPs + banks, and one control dashboard for global fee and success rate visibility.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-b">PNR Sync</span><span class="t t-g">N-way Recon</span>
+        <span class="t t-t">Price Integrity</span><span class="t t-w">One Dashboard</span>
+      </div>
+      <ul class="list">
+        <li><strong>PNR Fulfilment</strong> — seamless sync between PSS and payment after successful capture; auto-refund on sync failure</li>
+        <li><strong>Price Integrity Check</strong> — validates PSS fare vs GDS fare at payment time; blocks on mismatch above threshold</li>
+        <li><strong>N-way Reconciliation</strong> — automated 3-way matching: Juspay ↔ PSP statement ↔ Bank statement</li>
+        <li><strong>Fee split visibility</strong> — scheme fees vs markup fees tracked and exported separately</li>
+        <li><strong>Natural language analytics</strong> — query payment data in plain English via the AI-powered dashboard</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">N-way reconciliation <span class="live">Auto-running</span></div>
+      <div class="rg">
+        <div class="rc"><div class="rcn c-green">80%</div><div class="rcl">Matched transactions</div></div>
+        <div class="rc"><div class="rcn" style="color:var(--red);">16%</div><div class="rcl">Unmatched — review</div></div>
+        <div class="rc"><div class="rcn" style="color:var(--amber);">2%</div><div class="rcl">Matched buffer</div></div>
+        <div class="rc"><div class="rcn" style="color:var(--muted);">2%</div><div class="rcl">Not found</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <div class="mbox"><div class="mbox-l">PNR syncs today</div><div class="mbox-n c-white">8,420</div><div class="mbox-s" style="color:var(--red);">12 failures · retrying</div></div>
+        <div class="mbox"><div class="mbox-l">Overall success</div><div class="mbox-n c-green">88.23%</div><div class="mbox-s">User: 90.27%</div></div>
+        <div class="mbox"><div class="mbox-l">Fees split</div><div class="mbox-n c-white">12.3k</div><div class="mbox-s">Scheme 2.3k · Markup 1.6k</div></div>
+        <div class="mbox"><div class="mbox-l">Countries active</div><div style="font-size:14px;font-weight:700;color:var(--h1-bright);margin-top:4px;">🇮🇳 🇪🇺 🇺🇸 🇬🇧 🇧🇷 🇸🇬 <span style="font-size:11px;color:var(--muted);">+34</span></div></div>
+      </div>
+      <div class="callout">
+        <div class="cl">Euler API impact</div>
+        <p>PNR sync needs <code>pnr_callback_url</code> + webhooks: <code>pnr.fulfillment.succeeded</code>, <code>pnr.fulfillment.failed</code>. Confirm if <code>GET /reconciliation/report</code> is API or dashboard-only.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- PILLAR 6: ANALYTICS -->
+<div class="page-bg section-bg-alt" id="analytics">
+<div class="wrap">
+  <div class="feat-row rev">
+    <div>
+      <div class="feat-badge"><span class="fn">06 /</span> Analytics</div>
+      <h2 class="feat-h2">Unified Payment<br><span class="hl">Analytics & Management</span></h2>
+      <p class="feat-p">Multi-country payment visibility, AI-driven performance recommendations, threshold alerts, and natural language analytics — all unified across every PSP from a single dashboard.</p>
+      <a class="explore" href="#api">View API changes →</a>
+      <div class="tags">
+        <span class="t t-b">AI Recommendations</span><span class="t t-g">Multi-country</span>
+        <span class="t t-t">NL Analytics</span><span class="t t-w">Unified View</span>
+      </div>
+      <ul class="list">
+        <li><strong>Multi-country visibility</strong> — India, EU, US, UK, Brazil, Singapore unified across all PSPs</li>
+        <li><strong>AI recommendations</strong> — "configure fallback for Wallet" with effort + impact estimation</li>
+        <li><strong>Threshold alerts</strong> — approval rate &lt;90%, chargeback spike, AOV drop, fraud increase</li>
+        <li><strong>Natural language analytics</strong> — ask "top decline reasons last week?" and get structured data</li>
+        <li><strong>Unified chargebacks + refunds</strong> — Stripe, Adyen, Checkout.com, 2C2P all in one panel</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <div class="p-head">Active alerts <span class="live">Live</span></div>
+      <div class="al">
+        <div class="ali"><div class="ald" style="background:var(--amber);"></div><div><div class="alt">Approval rate below 90% — Worldpay EU</div><div class="als">Triggered 14 min ago · AI recommendation pending</div></div></div>
+        <div class="ali"><div class="ald" style="background:var(--red);"></div><div><div class="alt">Chargeback rate above threshold</div><div class="als">78% consumer dispute · Verifi prevention active</div></div></div>
+        <div class="ali"><div class="ald" style="background:#5B8FE8;"></div><div><div class="alt">AI: Configure fallback for Wallet payments</div><div class="als">Medium effort · reduces failure rate</div></div></div>
+        <div class="ali"><div class="ald" style="background:var(--amber);"></div><div><div class="alt">AOV dropped below $60 — APAC routes</div><div class="als">Triggered 45 min ago · investigating</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <div class="mbox"><div class="mbox-l">Total GMV</div><div class="mbox-n c-white">€170k</div><div class="mbox-s">15k txns · avg €14</div></div>
+        <div class="mbox"><div class="mbox-l">Auth errors (top 3)</div><div style="font-size:12px;color:rgba(197,205,216,0.6);line-height:1.7;margin-top:4px;">Security fail: 1.1k<br>Stolen card: 2.3k · ACS: 1.5k</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- GLOSSARY -->
+<div class="page-bg" id="glossary">
+<div class="wrap">
+  <div class="kicker">Reference</div>
+  <h2 class="sec-h2">Airline payments <span class="hl">glossary</span></h2>
+  <p class="sec-p">14 key terms from every API spec, meeting, and doc review — precise definitions for the technical writer.</p>
+  <div class="glos">
+    <div class="gt"><div class="gta">PNR</div><div class="gtf">Passenger Name Record</div><div class="gtd">The booking reference linking a ticket to a passenger. Payment systems must sync PNR status with the PSS after a successful capture. PNR sync failures post-payment are a critical incident.</div></div>
+    <div class="gt"><div class="gta">PSS</div><div class="gtf">Passenger Service System</div><div class="gtd">The airline's core reservation platform (Amadeus Altéa, Sabre SynXis, Navitaire, IBS iRes). Source of truth for inventory and booking records that Juspay must sync with.</div></div>
+    <div class="gt"><div class="gta">GDS</div><div class="gtf">Global Distribution System</div><div class="gtd">Wholesale booking distribution (Amadeus, Sabre, Galileo) used by travel agents. Fares on GDS must match PSS — Juspay's integrity check enforces this at payment time.</div></div>
+    <div class="gt"><div class="gta">BSP</div><div class="gtf">Billing & Settlement Plan</div><div class="gtd">IATA's settlement mechanism for accredited travel agents. Airlines submit sales reports; agents settle weekly. Juspay's reconciliation must account for BSP settlement cycles.</div></div>
+    <div class="gt"><div class="gta">APM</div><div class="gtf">Alternative Payment Method</div><div class="gtd">Any non-card payment — digital wallets, bank transfers (SEPA, UPI), BNPL (Klarna), local schemes (BLIK, Swish, GrabPay). Critical for international airline routes.</div></div>
+    <div class="gt"><div class="gta">CoFT</div><div class="gtf">Card on File Tokenization</div><div class="gtd">Storing a token (not the raw PAN) in Juspay's vault for repeat bookings. Enables one-click checkout without the airline handling raw card data. PCI DSS requirement.</div></div>
+    <div class="gt"><div class="gta">DCC</div><div class="gtf">Dynamic Currency Conversion</div><div class="gtd">Offering international travelers the option to pay in their home currency. The airline captures the FX conversion margin. Juspay handles rate feeds and routing.</div></div>
+    <div class="gt"><div class="gta">FRM</div><div class="gtf">Fraud Risk Management</div><div class="gtd">Third-party fraud scoring (Forter, Signifyd, Riskified, CyberSource). Juspay orchestrates multiple FRM providers and aggregates scores before the 3DS decision.</div></div>
+    <div class="gt"><div class="gta">3DS</div><div class="gtf">3D Secure v2</div><div class="gtd">Card authentication protocol (EMV 3DS). Juspay's Intelligence Engine decides: full challenge, frictionless auth, or exemption — based on FRM and chargeback signals.</div></div>
+    <div class="gt"><div class="gta">NDC</div><div class="gtf">New Distribution Capability</div><div class="gtd">IATA XML standard for direct airline selling (bypassing GDS) with richer personalized offers. Juspay's integrity check and checkout features are NDC-aware.</div></div>
+    <div class="gt"><div class="gta">MDR</div><div class="gtf">Merchant Discount Rate</div><div class="gtd">The fee a PSP charges per transaction. A VOID (within 24hrs) avoids MDR; a post-settlement REFUND does not. Critical for airlines with large cancellation volumes.</div></div>
+    <div class="gt"><div class="gta">ARC</div><div class="gtf">Airlines Reporting Corporation</div><div class="gtd">The US equivalent of IATA BSP. Travel agencies in North America settle through ARC. ARC Pay is one of Juspay's connected acquirers for US airline routes.</div></div>
+    <div class="gt"><div class="gta">AVS</div><div class="gtf">Address Verification System</div><div class="gtd">Card network check comparing billing address at checkout against the address on file with the issuer. Used for fraud prevention on international card transactions.</div></div>
+    <div class="gt"><div class="gta">TMC</div><div class="gtf">Travel Management Company</div><div class="gtd">Corporate travel agencies (Amex GBT, BCD Travel) managing business travel. TMCs need B2B payment flows with virtual cards, lodge cards, or centralized billing.</div></div>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- API CHANGES -->
+<div class="page-bg section-bg-alt" id="api">
+<div class="wrap">
+  <div class="kicker">Engineering</div>
+  <h2 class="sec-h2">Euler API changes for<br><span class="hl">travel functionality</span></h2>
+  <p class="sec-p">Expected additions and modifications to Euler APIs. Each needs a changelog entry, updated API reference, and integration guide.</p>
+  <div class="api-wrap">
+    <table class="api-table">
+      <thead><tr><th>Endpoint</th><th>Type</th><th>What changes & why</th></tr></thead>
+      <tbody>
+        <tr><td>POST /orders/create</td><td><span class="t t-b">New fields</span></td><td>Add <code>airline_data</code> object (PNR, ticket_number, passenger_name, departure_date, origin, destination, fare_class, itinerary[]). Also <code>capture_method: manual</code> + <code>capture_by</code> for Hold & Pay. Required for Level 2/3 data.</td></tr>
+        <tr><td>POST /orders/capture</td><td><span class="t t-w">Extended</span></td><td>Support incremental authorization — capture amount can differ from original auth for ancillaries added post-booking. Add <code>incremental: true</code> flag and updated <code>amount</code>.</td></tr>
+        <tr><td>POST /refunds</td><td><span class="t t-r">Major change</span></td><td>Partial refund by segment — each flight leg refunded independently. New <code>refund_segments[]</code> with segment_id, amount, reason. Add <code>refund_type: void | refund</code>.</td></tr>
+        <tr><td>POST /webhooks</td><td><span class="t t-b">New events</span></td><td>New events: <code>ticket.voided</code>, <code>segment.cancelled</code>, <code>pnr.fulfillment.succeeded</code>, <code>pnr.fulfillment.failed</code>, <code>chargeback.received</code>, <code>3ds.exemption.granted</code>, <code>hold.expiring</code>.</td></tr>
+        <tr><td>GET /orders/{id}</td><td><span class="t t-w">New fields</span></td><td>Response should include <code>pnr_status</code>, <code>ticket_issuance_status</code>, <code>hold_expires_at</code> for Hold & Pay orders. Fields optionally present based on order type.</td></tr>
+        <tr><td>POST /routing/rules</td><td><span class="t t-b">New endpoint</span></td><td>Configure custom routing rules per airline merchant. Fields: <code>rule_name</code>, <code>conditions[]</code> (card_type, amount_range, country), <code>preferred_psp</code>, <code>fallback_psp</code>, <code>priority</code>.</td></tr>
+        <tr><td>GET /recon/report</td><td><span class="t t-b">New endpoint</span></td><td>Programmatic reconciliation data. Params: <code>date_range</code>, <code>psp</code>, <code>status</code>. Returns matched_count, unmatched_list, fee_breakdown. Confirm if API or dashboard-only.</td></tr>
+        <tr><td>POST /tokens/migrate</td><td><span class="t t-t">New endpoint</span></td><td>PSP-switching token migration. Inputs: <code>from_psp</code>, <code>to_psp</code>, <code>token_ids[]</code>. Re-tokenizes stored cards for the new processor with zero customer friction.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout" style="margin-top:24px;">
+    <div class="cl">For the technical writer</div>
+    <p>Each change needs a <strong>changelog entry</strong>, an <strong>updated API reference</strong>, and for new endpoints, a full <strong>integration guide</strong>. <strong>Hold & Pay</strong> and <strong>PNR Fulfilment</strong> are complex enough to warrant their own dedicated concept guide pages — prioritize those first.</p>
+  </div>
+</div>
+</div>
+
+<hr class="div">
+
+<!-- COMPLIANCE -->
+<div class="page-bg">
+<div class="wrap" style="padding-top:64px;padding-bottom:64px;">
+  <div class="kicker">Compliance</div>
+  <h2 class="sec-h2">Enterprise-grade &<br><span class="hl">globally compliant</span></h2>
+  <p class="sec-p">Built-in security and regulatory compliance that airlines and enterprise procurement teams require.</p>
+  <div class="comp">
+    <div class="cb"><span class="ck">✓</span> PCI DSS 4.0</div>
+    <div class="cb"><span class="ck">✓</span> ISO 27001:2022</div>
+    <div class="cb"><span class="ck">✓</span> SOC 2 Type 2</div>
+    <div class="cb"><span class="ck">✓</span> GDPR</div>
+    <div class="cb"><span class="ck">✓</span> 99.999% Uptime SLA</div>
+    <div class="cb"><span class="ck">✓</span> 2000 TPS traffic spike</div>
+    <div class="cb"><span class="ck">✓</span> IATA BSP compliant</div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-in">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <div class="foot-logo">
+          <svg height="26" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="fg1" x1="2" y1="20" x2="38" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#55C3F0"/>
+                <stop offset="50%" stop-color="#2196F3"/>
+                <stop offset="100%" stop-color="#1040B0"/>
+              </linearGradient>
+            </defs>
+            <circle cx="20" cy="20" r="18" fill="url(#fg1)"/>
+            <circle cx="20" cy="20" r="13" fill="white"/>
+            <circle cx="20" cy="20" r="9" fill="url(#fg1)"/>
+            <circle cx="20" cy="20" r="4.5" fill="white"/>
+            <path d="M20 7 C28 7, 36 12.5, 36 20 C36 27.5, 28 33, 20 33 L20 29 C25.5 29, 32 25, 32 20 C32 15, 25.5 11, 20 11 Z" fill="#1040B0"/>
+            <path d="M29 28 L35 35 L26 31 Z" fill="#1040B0"/>
+          </svg>
+          JUSPAY
+        </div>
+        <p>Composable, open source payments platform. Build or enhance your payments stack while maintaining control with full-stack, modular, globally compliant infrastructure.</p>
+      </div>
+      <div class="foot-col">
+        <h4>Solutions</h4>
+        <a href="#">Intelligent Routing</a><a href="#">Vault</a>
+        <a href="#">Alternative Payment Methods</a><a href="#">Cost Observability</a>
+        <a href="#">Reconciliation</a><a href="#">Revenue Recovery</a>
+      </div>
+      <div class="foot-col">
+        <h4>Developers</h4>
+        <a href="https://docs.hyperswitch.io/">Developer Docs</a>
+        <a href="#">API Reference</a><a href="#">GitHub · 41k+ stars</a>
+        <a href="#">Join Slack Community</a>
+      </div>
+      <div class="foot-col">
+        <h4>Company</h4>
+        <a href="#">About Juspay</a><a href="#">Careers</a>
+        <a href="#">Case Studies</a><a href="#">Blog</a><a href="#">Integrations</a>
+      </div>
+    </div>
+    <div class="foot-bot">
+      <span>Copyright 2026. Juspay Technologies. All rights reserved.</span>
+      <div class="flinks">
+        <a href="#">Privacy Policy</a><a href="#">Terms of Use</a>
+        <a href="#">PCI DSS 4.0</a><a href="#">Vulnerability Disclosure</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const navAs = document.querySelectorAll('.nav-a');
+const secs  = document.querySelectorAll('[id]');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 90) cur = s.id; });
+  navAs.forEach(a => {
+    const on = a.getAttribute('href') === '#' + cur;
+    a.style.color      = on ? '#fff' : '';
+    a.style.background = on ? 'rgba(255,255,255,0.09)' : '';
+  });
+});
+</script>
+</body>
+</html>
